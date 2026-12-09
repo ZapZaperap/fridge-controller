@@ -1,0 +1,121 @@
+---
+- name: Create installation directory
+  ansible.builtin.file:
+    path: /opt/fridge-notifications
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Restrict configuration directory access
+  ansible.builtin.file:
+    path: /etc/fridge-notifications
+    state: directory
+    owner: root
+    group: fridge-notifications
+    mode: "0750"
+
+- name: Allow only the service group to read existing secrets
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: file
+    owner: root
+    group: fridge-notifications
+    mode: "0640"
+  loop:
+    - /etc/fridge-notifications/mqtt-password
+    - /etc/fridge-notifications/ntfy-topic
+  diff: false
+
+- name: Create private notification state directory
+  ansible.builtin.file:
+    path: /var/lib/fridge-notifications
+    state: directory
+    owner: fridge-notifications
+    group: fridge-notifications
+    mode: "0700"
+
+- name: Install notification application files
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../../../monitoring/notifications/{{ item }}"
+    dest: "/opt/fridge-notifications/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  loop:
+    - config.py
+    - evaluator.py
+    - freshness.py
+    - monitor.py
+    - mqtt_adapter.py
+    - ntfy.py
+    - planning.py
+    - rules.py
+    - state.py
+    - status.py
+    - worker.py
+    - requirements.txt
+
+- name: Install pinned notification dependencies
+  ansible.builtin.pip:
+    name: >-
+      {{ lookup('ansible.builtin.file',
+         role_path ~ '/../../../monitoring/notifications/requirements.txt').splitlines()
+         | map('trim') | reject('match', '^(#|$)') | list }}
+    state: present
+    virtualenv: /opt/fridge-notifications/.venv
+    virtualenv_command: /usr/bin/python3 -m venv
+
+- name: Install configuration containing secret-file references
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../../../monitoring/notifications/config.toml.example"
+    dest: /etc/fridge-notifications/config.toml
+    owner: root
+    group: fridge-notifications
+    mode: "0640"
+    backup: true
+
+- name: Validate configuration as the notification service account
+  ansible.builtin.command:
+    argv:
+      - /usr/sbin/runuser
+      - -u
+      - fridge-notifications
+      - --
+      - /opt/fridge-notifications/.venv/bin/python
+      - /opt/fridge-notifications/monitor.py
+      - --check-config
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Install notification service
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../../../systemd/fridge-notifications.service"
+    dest: /etc/systemd/system/fridge-notifications.service
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  notify: Reload systemd for fridge notifications
+
+- name: Create controller drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/fridge-controller.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install controller notification dependency
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../../../systemd/fridge-controller.service.d/notifications.conf"
+    dest: /etc/systemd/system/fridge-controller.service.d/notifications.conf
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  notify: Reload systemd for fridge notifications
+
+- name: Apply pending systemd metadata changes
+  ansible.builtin.meta: flush_handlers

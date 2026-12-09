@@ -39,8 +39,8 @@ Keep passwords, tokens, and private keys outside Git.
   routing deployment were subsequently verified. Database provisioning was
   idempotent; production routing-tag removal and cross-database isolation
   checks remain pending.
-- Production telemetry credentials were provisioned outside Git. ntfy
-  discovery, storage-capacity review, remaining device topic requirements,
+- Production telemetry credentials were provisioned outside Git. Notification
+  production verification, storage-capacity review, remaining device topic requirements,
   and full controller-status verification remain pending.
 - Shelly power, current, voltage, and cumulative energy ingestion is deployed
   from splug1/events/rpc into fridge_shelly. All 17 parser cases passed;
@@ -217,56 +217,90 @@ readiness before future policy changes.
   must preserve credential contents and be reflected in the relevant
   automation after review.
 
-## 3. Failure notifications, preferably ntfy
+## 3. Failure notifications via ntfy.sh
+
+Status: the independent monitor is implemented. All 77 notification tests
+passed again on 2026-12-07. Isolated deployment, lifecycle, and fake-endpoint
+delivery checks are recorded in [the notification runbook](../ansible/notifications-runbook.md).
+Production installation, configuration validation, and idempotence passed on
+2026-12-07. A separate direct test publication reached Android. Production
+monitor startup under systemd restrictions and live controller integration
+were deferred on 2026-12-09 until the fridge's next normal use. Screen-off
+and outside-LAN receipt remain unverified. Each remaining production stage
+requires separate approval.
 
 ### Rationale and intended approach
 
-- [ ] Notify Android users of actionable failures and useful recoveries.
-  Prefer ntfy, self-hosted on the Pi if it fits the existing services and
-  resources, with the Android ntfy app as receiver. Choose another solution
-  only with a documented strong reason.
+- [x] Select hosted ntfy.sh with the Android ntfy app as receiver.
+  No self-hosted server or inbound port forwarding is required.
+  Use a randomly generated topic kept outside Git and minimal operational
+  content; free unreserved topics are not authenticated private channels.
+  Basic Android receipt was confirmed; further delivery checks remain below.
 - [ ] Inspect existing monitoring/notification services, Pi resources, network
   reachability, endpoint authentication/TLS, and Android background-delivery
   requirements before selecting deployment and delivery details.
-- [ ] Decide between controller-originated events and an external monitoring
-  component using the actual architecture. Prefer an independent MQTT consumer
-  of status/online signals where practical. Delivery failures, retries, and
-  timeouts must never block or change core temperature-control decisions.
-- [ ] Define a transition-based state machine with startup grace, sustained
+- [x] Implement an independent MQTT consumer of status/online signals.
+  Delivery failures, retries, and timeouts run separately from the controller
+  and do not participate in temperature-control decisions.
+- [x] Define a transition-based state machine with startup grace, sustained
   condition thresholds, deduplication, debounce, rate limits, bounded retries,
   and restart/reconnect behavior. Avoid one alert per loop or retained replay.
-- [ ] Cover FAULT/both sensors stale, sustained DEGRADED_AIR or
+- [x] Cover FAULT/both sensors stale, sustained DEGRADED_AIR or
   DEGRADED_KEG_ONLY, repeated Shelly command failures, persistent requested/
   actual mismatch, detectable controller/MQTT health loss, and useful recovery
   to NORMAL. Treat unknown output separately from a confirmed mismatch.
-- [ ] Account for current signal limits: the command-failure count resets after
+- [x] Account for current signal limits: the command-failure count resets after
   a successful Switch.Set and is not a lifetime counter; output_actual can
   remain remembered without fresh confirmation; status has no source timestamp.
   A disconnected controller cannot publish its own disconnected status.
   Use last-will/online, observed freshness, and independent checks as appropriate.
-- [ ] Define expected-running state and maintenance suppression so an
-  intentionally stopped/disabled controller is not treated as an outage.
-  A monitor and ntfy on the same Pi cannot reliably report total Pi/network
-  failure without an independent observer/delivery path.
+- [x] Couple monitor lifetime to the controller using systemd so it runs only
+  alongside the controller. Intentional downtime does not leave a monitoring
+  service running. Lifecycle checks passed in isolation; production service
+  startup and hardening remain unverified.
+  The monitor on the Pi cannot report total Pi/network failure without an
+  independent observer and delivery path, even with hosted ntfy.sh.
 
 ### Acceptance criteria
 
-- [ ] Isolated tests produce one alert per qualified failure transition and
+- [x] Isolated tests produce one alert per qualified failure transition and
   an appropriate recovery notification, without repeated loop-level spam.
-- [ ] Test threshold crossings, brief flaps, retained startup messages,
+- [x] Test threshold crossings, brief flaps, retained startup messages,
   reconnects, monitor restarts, counter resets, and intentional downtime.
-- [ ] Test repeated RPC failures and sustained output mismatches with simulated
+- [x] Test repeated RPC failures and sustained output mismatches with simulated
   devices; no real fridge operation is needed for notification testing.
-- [ ] Demonstrate Android receipt and useful content, and test ntfy/network
-  unavailability without any controller slowdown, failure, or output change.
-- [ ] Authenticate notification publishing/reading appropriately. Keep topic
-  credentials, tokens, and endpoint secrets outside Git and sensitive logs.
-- [ ] Document supported health coverage, chosen alert durations/rate limits,
+- [x] Demonstrate basic Android receipt with a separately approved direct
+  test publication from the notification account. Neither service was started;
+  this does not verify the monitor runtime or its systemd restrictions.
+- [ ] Verify screen-off and outside-LAN delivery. Test ntfy/network
+  unavailability in production without interference with control if separately
+  approved; simulated delivery failures and bounded retries passed locally.
+- [x] Provision the dedicated read-only fridge-monitor MQTT account and
+  protected MQTT password/topic files outside Git after separate approval.
+  Deploy the reviewed ACL and preserve existing broker accounts. Authentication
+  and subscription acceptance passed; denied writes were tested in isolation.
+  Keep the random ntfy topic outside Git and sensitive logs; it is a shared
+  secret for an unreserved public topic, not authenticated access control.
+- [x] Document supported health coverage, chosen alert durations/rate limits,
   recovery semantics, maintenance controls, and remaining blind spots.
 
 ### Dependencies and discovery
 
-An approved ntfy deployment location, Android delivery/network requirements,
-external-monitor placement, alert thresholds and recipients, expected service
-uptime, MQTT permissions, and external secret provisioning remain undecided.
+The monitor runs on the Pi and delivers through hosted ntfy.sh. Alert rules,
+service coupling, and read-only MQTT permissions are implemented and tested
+locally. Production preflight, backup, account/secret provisioning, ACL rollout,
+installation, configuration validation, and idempotence are complete. Basic
+Android receipt passed via a direct test publication.
+
+Remaining work is deferred until the fridge's next normal use:
+
+1. Recheck service state and separately approve controller startup. Verify
+   monitor startup under the installed systemd restrictions and consumption
+   of live controller status without introducing physical faults.
+2. Separately approve any live alert/recovery or further delivery tests,
+   including screen-off receipt and receipt outside the LAN.
+
+Starting the real controller operates the fridge and requires explicit approval.
+
 Monitoring and notification components must not receive Shelly control writes.
+Installation alone does not establish live delivery or physical control safety.
