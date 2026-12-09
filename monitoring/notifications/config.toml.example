@@ -1,0 +1,11 @@
+[mqtt]
+host = "127.0.0.1"
+port = 1883
+username = "fridge-monitor"
+password_file = "/etc/fridge-notifications/mqtt-password"
+
+[ntfy]
+topic_file = "/etc/fridge-notifications/ntfy-topic"
+
+[state]
+file = "/var/lib/fridge-notifications/state.json"

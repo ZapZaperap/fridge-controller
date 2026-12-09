@@ -1,0 +1,27 @@
+[Unit]
+Description=Fridge controller notifications
+BindsTo=fridge-controller.service
+PartOf=fridge-controller.service
+After=fridge-controller.service
+RefuseManualStart=yes
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=fridge-notifications
+Group=fridge-notifications
+WorkingDirectory=/opt/fridge-notifications
+ExecStart=/opt/fridge-notifications/.venv/bin/python /opt/fridge-notifications/monitor.py --config /etc/fridge-notifications/config.toml
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+StateDirectory=fridge-notifications
+StateDirectoryMode=0700
+UMask=0077
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

@@ -14,7 +14,10 @@ import time
 
 
 ACL = Path(__file__).resolve().parents[1] / "fridge.acl.example"
-USERS = ("hydrom", "telegraf", "fridge-sensor", "splug", "fridge-controller")
+USERS = (
+    "hydrom", "telegraf", "fridge-sensor", "splug",
+    "fridge-controller", "fridge-monitor",
+)
 PORT = "18883"
 PASSWORDS = {}
 
