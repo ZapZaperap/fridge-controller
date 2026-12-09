@@ -1,0 +1,11 @@
+---
+- name: Require a valid distinct Shelly MQTT prefix
+  ansible.builtin.assert:
+    that:
+      - fridge_shelly_mqtt_prefix is string
+      - fridge_shelly_mqtt_prefix | length > 0
+      - fridge_shelly_mqtt_prefix | regex_search('[^A-Za-z0-9_-]') is none
+      - fridge_shelly_mqtt_prefix not in ['fridge-sensor', 'fridge-controller']
+    fail_msg: >-
+      Use a Shelly prefix containing only letters, digits, underscores,
+      and hyphens, distinct from the sensor and controller namespaces.

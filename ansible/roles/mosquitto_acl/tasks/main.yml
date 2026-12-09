@@ -54,7 +54,10 @@
 
 - name: Install the reviewed topic permissions
   ansible.builtin.copy:
-    src: "{{ role_path }}/../../../mosquitto/fridge.acl.example"
+    content: >-
+      {{ lookup('ansible.builtin.file',
+         role_path ~ '/../../../mosquitto/fridge.acl.example', rstrip=false)
+         | replace('splug1/', fridge_shelly_mqtt_prefix ~ '/') }}
     dest: /etc/mosquitto/fridge.acl
     owner: root
     group: mosquitto

@@ -1,0 +1,22 @@
+[Unit]
+Description=Fridge temperature controller
+After=network-online.target mosquitto.service
+Wants=network-online.target
+Requires=mosquitto.service
+
+[Service]
+Type=simple
+User={{ fridge_controller_user }}
+Group={{ fridge_controller_group }}
+WorkingDirectory={{ fridge_controller_directory }}
+ExecStart={{ fridge_controller_directory }}/.venv/bin/python \
+    {{ fridge_controller_directory }}/controller.py \
+    {{ fridge_controller_directory }}/config.yaml
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+KillSignal=SIGTERM
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

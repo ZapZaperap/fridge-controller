@@ -94,7 +94,14 @@
 
 - name: Install fridge MQTT inputs
   ansible.builtin.copy:
-    src: "{{ role_path }}/../../../monitoring/telegraf/fridge.conf.example"
+    content: >-
+      {{ lookup('ansible.builtin.file',
+         role_path ~ '/../../../monitoring/telegraf/fridge.conf.example',
+         rstrip=false)
+         | replace('splug1/events/rpc',
+                   fridge_shelly_mqtt_prefix ~ '/events/rpc')
+         | replace('device = "splug1"',
+                   'device = "' ~ fridge_shelly_mqtt_prefix ~ '"') }}
     dest: /etc/telegraf/telegraf.d/fridge.conf
     owner: root
     group: root

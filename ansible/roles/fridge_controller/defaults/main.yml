@@ -1,4 +1,14 @@
 ---
+fridge_controller_manage_account: false
+fridge_controller_user: fridge-controller
+fridge_controller_group: "{{ fridge_controller_user }}"
+fridge_controller_directory: /opt/fridge-controller
+fridge_controller_service_name: fridge-controller
+fridge_controller_password_file: "{{ fridge_controller_directory }}/mqtt-password"
+fridge_controller_python_packages:
+  paho-mqtt: "2.1.0"
+  PyYAML: "6.0.3"
+fridge_controller_config_overrides: {}
 fridge_controller_allowed_architectures:
   - aarch64
 fridge_controller_repository_root: "{{ role_path }}/../../.."

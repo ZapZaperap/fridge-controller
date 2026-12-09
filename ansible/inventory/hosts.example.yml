@@ -1,0 +1,17 @@
+---
+# Debian 13 ARM64 target. Copy to hosts.local.yml and customize.
+all:
+  children:
+    fridge_controllers:
+      hosts:
+        fridge:
+          ansible_host: replace-me.invalid
+          ansible_user: replace-me
+          fridge_controller_manage_account: true
+          fridge_shelly_mqtt_prefix: splug1
+          fridge_controller_config_overrides:
+            mqtt:
+              broker: localhost
+              username: fridge-controller
+            control:
+              setpoint: 11.0

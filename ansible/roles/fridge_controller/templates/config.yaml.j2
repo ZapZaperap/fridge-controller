@@ -1,0 +1,11 @@
+{{ (
+  lookup('ansible.builtin.file',
+         fridge_controller_repository_root ~ '/controller/config.yaml')
+  | from_yaml
+  | combine(fridge_controller_config_overrides, recursive=true)
+  | combine({'mqtt': {
+      'password_file': fridge_controller_password_file,
+      'shelly_rpc_topic': fridge_shelly_mqtt_prefix ~ '/rpc'
+    }},
+            recursive=true)
+) | to_nice_yaml(indent=2, sort_keys=false) }}
