@@ -1,3 +1,6 @@
+substitutions:
+  mqtt_broker: "mqtt.example.invalid"
+
 esphome:
   name: fridge-sensor
 
@@ -25,7 +28,7 @@ ota:
     password: !secret ota_password
 
 mqtt:
-  broker: 192.168.178.29
+  broker: ${mqtt_broker}
   username: !secret mqtt_username
   password: !secret mqtt_password
   log_topic: null

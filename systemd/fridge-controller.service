@@ -6,12 +6,12 @@ Requires=mosquitto.service
 
 [Service]
 Type=simple
-User=josias
-Group=josias
-WorkingDirectory=/home/josias/fridge-controller
-ExecStart=/home/josias/fridge-controller/.venv/bin/python \
-    /home/josias/fridge-controller/controller.py \
-    /home/josias/fridge-controller/config.yaml
+User=fridge-controller
+Group=fridge-controller
+WorkingDirectory=/opt/fridge-controller
+ExecStart=/opt/fridge-controller/.venv/bin/python \
+    /opt/fridge-controller/controller.py \
+    /opt/fridge-controller/config.yaml
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=10

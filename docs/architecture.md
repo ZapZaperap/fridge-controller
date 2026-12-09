@@ -37,7 +37,7 @@ Fridge
 - Keg-wall DS18B20: OneWire bus `bus_keg` on GPIO18.
 - Fridge-air DS18B20: OneWire bus `bus_air` on GPIO16.
 - Both sensors update every 10 seconds; sensor addresses are not explicitly assigned.
-- MQTT broker: `192.168.178.29`; credentials use secret references.
+- MQTT broker: the `mqtt_broker` substitution must be set to the installation's broker address; its default is `mqtt.example.invalid`. Credentials use secret references.
 - Wi-Fi power saving is disabled; fallback AP and captive portal are configured.
 - OTA and encrypted native API access use secret references.
 - MQTT logging is disabled with `log_topic: null`; `idf_send_async` is enabled.
@@ -119,7 +119,7 @@ Changed status publishes immediately. Sensor ages usually change each loop, so p
 
 ### Configuration and reload
 
-The first command-line argument selects the YAML configuration, defaulting to `config.yaml`. The service explicitly supplies `/home/josias/fridge-controller/config.yaml`. The configured external password file is `/home/josias/fridge-controller/mqtt-password`.
+The first command-line argument selects the YAML configuration, defaulting to `config.yaml`. The example service explicitly supplies `/opt/fridge-controller/config.yaml`. The example external password file is `/opt/fridge-controller/mqtt-password`; Ansible renders the installation-specific path from inventory settings.
 
 Modification time is checked every two seconds. Rejected reloads keep the previous configuration; initial configuration errors stop startup. Validation is partial and does not check every runtime field or cross-field timing relationship.
 
@@ -127,7 +127,7 @@ Control settings use reloaded configuration. MQTT setup is not rebuilt: broker c
 
 ### systemd and installation layout
 
-`systemd/fridge-controller.service` runs as user and group `josias`, with working directory `/home/josias/fridge-controller`. It invokes the virtual-environment Python with `controller.py` and the explicit configuration path `/home/josias/fridge-controller/config.yaml`.
+`systemd/fridge-controller.service` is an example running as user and group `fridge-controller`, with working directory `/opt/fridge-controller`. It invokes the virtual-environment Python with `controller.py` and the explicit configuration path `/opt/fridge-controller/config.yaml`. Ansible templates the unit using the selected account and installation directory.
 
 It uses `Type=simple`, unbuffered output, `Restart=on-failure`, a five-second restart delay, a ten-second stop timeout, and `KillSignal=SIGTERM`. It wants `network-online.target`, requires `mosquitto.service`, and orders itself after both. The install target is `multi-user.target`.
 

@@ -40,7 +40,7 @@ The owner completed preflight, reviewed check mode, and explicitly approved
 deployment and reload. The five MQTT accounts were confirmed to be dedicated
 to their named applications.
 
-The pre-deployment backup is /var/backups/fridge-mqtt-acl.eHu1pG.
+The pre-deployment backup location is recorded outside the tracked repository.
 It contains the previous main configuration, the original absent ACL state,
 and service-state records. Password contents were not copied.
 

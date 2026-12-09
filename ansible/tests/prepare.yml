@@ -3,7 +3,7 @@
   hosts: fridge_controllers
   gather_facts: false
   vars_files:
-    - ../inventory/host_vars/jpi4.yml
+    - controller-vars.yml
   vars:
     test_config: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../controller/config.yaml') | from_yaml }}"
   tasks:

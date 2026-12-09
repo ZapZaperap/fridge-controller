@@ -124,7 +124,7 @@ def main():
 
     def shelly_payload(component):
         return json.dumps({
-            "src": "shellyplugmg3-70af09f9a6c4",
+            "src": "shellyplugmg3-000000000001",
             "dst": "splug1/events",
             "method": "NotifyStatus",
             "params": {"ts": 1792312620.03, "switch:0": component},

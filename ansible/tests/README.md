@@ -43,7 +43,7 @@ changes password ownership so the deployment role can correct it.
 
 ```bash
 podman exec fridge-controller-test ansible-playbook -i tests/inventory.yml tests/prepare.yml
-podman exec fridge-controller-test ansible-playbook -i tests/inventory.yml playbooks/controller.yml -e @inventory/host_vars/jpi4.yml
+podman exec fridge-controller-test ansible-playbook -i tests/inventory.yml playbooks/controller.yml -e @tests/controller-vars.yml
 ```
 
 Do not run the local-connection test inventory directly on the workstation
@@ -55,14 +55,14 @@ or production host. Run it through podman exec as shown.
 podman exec fridge-controller-test systemctl is-active fridge-controller.service
 podman exec fridge-controller-test systemctl is-enabled fridge-controller.service
 podman exec fridge-controller-test journalctl --no-pager -u fridge-controller.service -n 30
-podman exec fridge-controller-test stat -c '%U:%G %a' /home/josias/fridge-controller/mqtt-password
+podman exec fridge-controller-test stat -c '%U:%G %a' /opt/fridge-controller/mqtt-password
 podman exec fridge-controller-test systemctl show fridge-controller.service -p MainPID -p NRestarts
-podman exec fridge-controller-test ansible-playbook -i tests/inventory.yml playbooks/controller.yml -e @inventory/host_vars/jpi4.yml
+podman exec fridge-controller-test ansible-playbook -i tests/inventory.yml playbooks/controller.yml -e @tests/controller-vars.yml
 podman exec fridge-controller-test systemctl show fridge-controller.service -p MainPID -p NRestarts
 ```
 
 Expect the initial running/stopped and enabled/disabled states to be preserved,
-and password metadata to be josias:josias 600. A fresh container has no controller
+and password metadata to be fridge-controller:fridge-controller 600. A fresh container has no controller
 service initially; deployment installs it but leaves it inactive and disabled.
 For an initially running service, expect a log confirming MQTT connection.
 The second deployment must report changed=0 and leave MainPID and NRestarts

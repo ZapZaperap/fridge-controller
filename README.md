@@ -33,6 +33,9 @@ Every ON command requests a 60-second Shelly automatic OFF timer; the controller
 
 See [docs/architecture.md](docs/architecture.md) for exact boundaries, MQTT topics, and failure-handling limits.
 
+See [MQTT conventions](docs/mqtt-contract.md) for supported names,
+configurable settings, and integration limits.
+
 See the [TODO roadmap](docs/todo.md) for telemetry, MQTT write restrictions,
 and failure notifications, including discovery work and acceptance criteria.
 
@@ -40,9 +43,9 @@ and failure notifications, including discovery work and acceptance criteria.
 
 The controller requires Python with `paho-mqtt>=2.1,<3` and `PyYAML>=6,<7`, as specified in `controller/requirements.txt`. The optional `controller/watch-fridge-sensors.py` also requires the external `mosquitto_sub` command.
 
-The controller accepts a configuration path as its first argument, defaulting to `config.yaml` in the working directory. The service explicitly supplies `/home/josias/fridge-controller/config.yaml`; that configuration uses `/home/josias/fridge-controller/mqtt-password`. Keep actual secrets outside the repository.
+The controller accepts a configuration path as its first argument, defaulting to `config.yaml` in the working directory. The example service explicitly supplies `/opt/fridge-controller/config.yaml`; the example configuration uses `/opt/fridge-controller/mqtt-password`. Keep actual secrets outside the repository.
 
-The supplied service expects `controller.py`, `config.yaml`, `mqtt-password`, and `.venv/bin/python` under `/home/josias/fridge-controller`. Ansible installs the repository sources into this flat layout and preserves the existing password file. See [ansible/README.md](ansible/README.md) and the [production runbook](docs/production-deployment.md).
+The supplied service expects `controller.py`, `config.yaml`, `mqtt-password`, and `.venv/bin/python` under `/opt/fridge-controller`. Ansible supports account and path overrides through an ignored local inventory and preserves the existing password file. See [ansible/README.md](ansible/README.md) and the [production runbook](docs/production-deployment.md).
 
 ## Project status
 
@@ -71,4 +74,4 @@ The configuration and unit were reconciled with production during deployment rev
 
 Development takes place on Arch Linux. The production Pi runs Debian 13 (trixie), ARM64.
 
-See `docs/architecture.md` for technical details and `AGENTS.md` for instructions to AI development agents.
+See [docs/architecture.md](docs/architecture.md) for technical details.

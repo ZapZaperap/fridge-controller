@@ -2,7 +2,7 @@ mqtt:
   broker: localhost
   port: 1883
   username: fridge-controller
-  password_file: /home/josias/fridge-controller/mqtt-password
+  password_file: /opt/fridge-controller/mqtt-password
   client_id: fridge-controller
 
   keg_topic: fridge-sensor/sensor/keg_wall_temperature/state

@@ -5,7 +5,7 @@ Password contents and service runtime/boot states were preserved.
 
 ## Discovered production baseline
 
-Before ACL deployment, the owner reported Mosquitto running on jpi4 with:
+Before ACL deployment, the owner reported Mosquitto running on the Pi with:
 
 ```text
 listener 1883

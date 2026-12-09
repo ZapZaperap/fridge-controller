@@ -1,14 +1,13 @@
 # Production deployment runbook
 
-This procedure targets jpi4 at 192.168.178.29. Recording this procedure does
+This procedure targets the host selected in your ignored local inventory. Recording it does
 not authorize production access, backups, deployment, or service operations.
 Obtain separate authorization before executing each production stage.
 
 ## Recorded baseline and local validation
 
 - Production: Debian 13 (trixie), ARM64.
-- Controller directory: /home/josias/fridge-controller.
-- Service user/group: josias:josias.
+- Controller directory and service account: recorded in the local inventory.
 - Unit: /etc/systemd/system/fridge-controller.service, with no overrides.
 - Service state reported before deployment: inactive and disabled.
 - Virtual environment: Python 3.13.5; paho-mqtt 2.1.0; PyYAML 6.0.3.
@@ -23,8 +22,8 @@ exhibited widespread systemd failures; native AMD64 systemd ran successfully.
 
 ## 1. Read-only preflight
 
-Obtain authorization before accessing production. Confirm SSH access as
-josias and sudo availability without sharing credentials.
+Obtain authorization before accessing production. Confirm SSH access using
+the configured login account and sudo availability without sharing credentials.
 
 Recheck the OS, architecture, unit location, absence of overrides, service
 state, existing application files, and virtual environment. Check the MQTT
@@ -41,7 +40,9 @@ and deployment.
 
 Obtain separate authorization before creating the backup. Run these commands
 on the Pi in the same shell. They create a uniquely named, root-protected
-directory and archive only the listed paths. The controller MQTT password
+directory and archive only the listed paths. The paths below illustrate the
+default /opt/fridge-controller installation; substitute the confirmed existing
+installation path before use. The controller MQTT password
 and shared Mosquitto configuration/password file are excluded.
 
 ```bash
@@ -50,9 +51,9 @@ fridge_backup_dir=$(sudo mktemp -d /var/backups/fridge-controller.XXXXXXXX)
 
 ```bash
 sudo tar -czf "$fridge_backup_dir/controller.tar.gz" -C / \
-  home/josias/fridge-controller/controller.py \
-  home/josias/fridge-controller/config.yaml \
-  home/josias/fridge-controller/.venv \
+  opt/fridge-controller/controller.py \
+  opt/fridge-controller/config.yaml \
+  opt/fridge-controller/.venv \
   etc/systemd/system/fridge-controller.service
 ```
 
@@ -74,7 +75,7 @@ Obtain separate authorization before running check mode. Run from the
 workstation's ansible directory using the confirmed SSH account:
 
 ```bash
-ansible-playbook playbooks/controller.yml --limit jpi4 --user josias --ask-become-pass --check --diff
+ansible-playbook -i inventory/hosts.local.yml playbooks/controller.yml --ask-become-pass --check --diff
 ```
 
 Check mode contacts production and predicts changes. It does not replace
@@ -87,7 +88,7 @@ After reviewing predicted changes and obtaining explicit deployment
 authorization, run from the workstation's ansible directory:
 
 ```bash
-ansible-playbook playbooks/controller.yml --limit jpi4 --user josias --ask-become-pass
+ansible-playbook -i inventory/hosts.local.yml playbooks/controller.yml --ask-become-pass
 ```
 
 Expected effects are installing missing Python prerequisites, ensuring pinned
@@ -135,15 +136,15 @@ separately if they contributed to the failure.
 
 The owner completed the reviewed production deployment and verification.
 
-- SSH uses the previously trusted hostname jpi4 and workstation SSH configuration.
+- SSH used a previously trusted hostname and workstation SSH configuration.
 - python3-packaging was installed separately to allow the initial check-mode run.
 - Configuration and unit settings were reconciled with production before deployment.
 - Deployment completed with changed=1: only the unit file reported a change.
 - The controller remained inactive/dead, disabled, and MainPID=0.
-- Directory ownership/mode: josias:josias, 755.
-- controller.py, config.yaml, and mqtt-password: josias:josias, 600.
+- Directory ownership/mode: configured service account, 755.
+- controller.py, config.yaml, and mqtt-password: configured service account, 600.
 - The subsequent production run completed with changed=0 and no failures.
-- Backup: /var/backups/fridge-controller.lOtivPt2/controller.tar.gz.
+- Backup location: recorded outside the tracked repository.
 
 Rollback was not exercised. The stopped/enabled container case was deliberately
 skipped. Native AMD64 deployment tests passed; ARM64 production deployment was

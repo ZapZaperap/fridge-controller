@@ -1,0 +1,5 @@
+---
+fridge_controller_user: fridge-controller
+fridge_controller_group: fridge-controller
+fridge_controller_directory: /opt/fridge-controller
+fridge_controller_password_file: /opt/fridge-controller/mqtt-password

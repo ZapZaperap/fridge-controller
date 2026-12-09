@@ -1,0 +1,7 @@
+.git
+.codex
+AGENTS.md
+**/*.local.yml
+**/*.local.md
+**/secrets.yaml
+**/mqtt-password
